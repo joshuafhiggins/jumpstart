@@ -22,7 +22,7 @@ export type WidgetDevice = {
   status: string;
 };
 
-type DeviceControlProps = {
+export type DeviceControlProps = {
   devices: WidgetDevice[];
 };
 

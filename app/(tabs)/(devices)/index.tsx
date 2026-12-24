@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Burnt from 'burnt';
 import { SymbolView } from 'expo-symbols';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -15,6 +14,7 @@ import {
 } from 'react-native';
 import { useColorScheme } from '../../../hooks/use-color-scheme';
 import api from '../../../src/services/api';
+import { showToast } from '../../../src/services/toast';
 import { syncDevicesToWidget } from '../../../src/services/widgetSync';
 import { Device } from '../../../src/types';
 import { useAuth } from '@/src/context/AuthContext';
@@ -45,7 +45,7 @@ export default function DeviceListScreen() {
     try {
       const data = await api.getDevices();
       setDevices(data);
-      // Sync devices to iOS widget
+      // Sync devices to the home screen widget
       syncDevicesToWidget(data);
     } catch (error: any) {
       if (isAuthError(error)) {
@@ -138,13 +138,13 @@ export default function DeviceListScreen() {
   const handleWake = async (device: Device) => {
     try {
       await api.wakeDevice(device.id);
-      Burnt.toast({
+      showToast({
         title: 'Success',
         preset: 'done',
         message: `Waking ${device.name} up.`,
       });
     } catch (error: any) {
-      Burnt.toast({
+      showToast({
         title: 'Error',
         preset: 'error',
         message: error.message || `Failed to wake up ${device.name}.`,
@@ -161,13 +161,13 @@ export default function DeviceListScreen() {
         onPress: async () => {
           try {
             await api.sleepDevice(device.id);
-            Burnt.toast({
+            showToast({
               title: 'Success',
               preset: 'done',
               message: `Sending ${device.name} to sleep.`,
             });
           } catch (error: any) {
-            Burnt.toast({
+            showToast({
               title: 'Error',
               preset: 'error',
               message:
@@ -188,13 +188,13 @@ export default function DeviceListScreen() {
         onPress: async () => {
           try {
             await api.rebootDevice(device.id);
-            Burnt.toast({
+            showToast({
               title: 'Success',
               preset: 'done',
               message: `Rebooting ${device.name}.`,
             });
           } catch (error: any) {
-            Burnt.toast({
+            showToast({
               title: 'Error',
               preset: 'error',
               message: error.message || `Failed to reboot ${device.name}`,
@@ -217,13 +217,13 @@ export default function DeviceListScreen() {
           onPress: async () => {
             try {
               await api.shutdownDevice(device.id);
-              Burnt.toast({
+              showToast({
                 title: 'Success',
                 preset: 'done',
                 message: `Shutting down ${device.name}.`,
               });
             } catch (error: any) {
-              Burnt.toast({
+              showToast({
                 title: 'Error',
                 preset: 'error',
                 message: error.message || `Failed to shut down ${device.name}.`,
@@ -250,14 +250,14 @@ export default function DeviceListScreen() {
         onPress: async () => {
           try {
             await api.deleteDevice(device.id);
-            Burnt.toast({
+            showToast({
               title: 'Success',
               preset: 'done',
               message: `Deleted ${device.name} successfully.`,
             });
             fetchDevices(false);
           } catch (error: any) {
-            Burnt.toast({
+            showToast({
               title: 'Error',
               preset: 'error',
               message: error.message || `Failed to delete ${device.name}.`,
@@ -429,6 +429,8 @@ export default function DeviceListScreen() {
           refreshing={refreshing}
           onRefresh={onRefresh}
           tintColor={isDark ? subTextColor : undefined}
+          colors={[activityColor]}
+          progressBackgroundColor={cardBg}
         />
       }
       ListEmptyComponent={

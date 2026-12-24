@@ -4,6 +4,7 @@ import {
 	ActivityIndicator,
 	Alert,
 	FlatList,
+	Platform,
 	StyleSheet,
 	Text,
 	TouchableOpacity,
@@ -13,7 +14,7 @@ import { useColorScheme } from "../hooks/use-color-scheme";
 import api from "../src/services/api";
 import { NetworkScanResult } from "../src/types";
 import { SymbolView } from "expo-symbols";
-import * as Burnt from "burnt";
+import { showToast } from "../src/services/toast";
 
 export default function ScanDevicesScreen() {
 	const router = useRouter();
@@ -61,14 +62,14 @@ export default function ScanDevicesScreen() {
 				groups: [],
 				status: "offline",
 			});
-			Burnt.toast({
+			showToast({
 				title: "Success",
 				preset: "done",
 				message: `Added ${deviceName} successfully`,
 			});
 			router.back();
 		} catch (error: any) {
-			Burnt.toast({
+			showToast({
 				title: "Error",
 				preset: "error",
 				message: error.message || "Failed to add device",
@@ -113,8 +114,9 @@ export default function ScanDevicesScreen() {
 				</View>
 				<TouchableOpacity onPress={() => handleAddFromScan(item)}>
 					<SymbolView
-						name="plus.circle.fill"
+						name={{ ios: "plus.circle.fill", android: "add_circle" }}
 						size={20}
+						tintColor={Platform.OS === "android" ? primary : undefined}
 						type="hierarchical"
 						style={styles.addButton}
 					/>

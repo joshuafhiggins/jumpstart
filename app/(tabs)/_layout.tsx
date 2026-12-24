@@ -4,7 +4,7 @@ export default function TabLayout() {
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="(devices)">
-        <NativeTabs.Trigger.Icon sf="desktopcomputer" md="home" />
+        <NativeTabs.Trigger.Icon sf="desktopcomputer" md="computer" />
         <NativeTabs.Trigger.Label>Devices</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
