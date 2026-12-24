@@ -158,7 +158,8 @@ jobs:
       - name: Build
         id: build
         env:
-          EAS_LOCAL_BUILD_WORKINGDIR: /tmp/jumpstart-eas-ios
+          # /tmp is a symlink on macOS, and Metro can't resolve the widget layout through it.
+          EAS_LOCAL_BUILD_WORKINGDIR: /private/tmp/jumpstart-eas-ios
           # Use the pinned plugin from node_modules instead of `npx`-installing it every run.
           EAS_LOCAL_BUILD_PLUGIN_PATH: ${{ github.workspace }}/node_modules/.bin/eas-cli-local-build-plugin
         run: |

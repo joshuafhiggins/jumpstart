@@ -8,7 +8,9 @@ A React Native Expo app that connects to an UpSnap server and provides mobile ac
 - 💤 **Power Control**: Wake, sleep, reboot, and shutdown devices remotely
 - 🔍 **Network Scanning**: Discover devices on your local network
 - 👤 **Authentication**: Secure login with username/email and password
-- 📱 **Mobile-First UI**: Touch-optimized interface designed for phones
+- 📱 **Mobile-First UI**: Touch-optimized interface designed for phones, on iOS and Android
+- 🧩 **Widgets**: Control devices from the home screen
+- ⚡ **Shortcuts**: Siri and a Control Center control on iOS, launcher shortcuts and a Quick Settings tile on Android
 - 🎨 **Clean Design**: Modern, intuitive interface with visual status indicators
 
 ## Setup
@@ -34,6 +36,18 @@ npx expo run
 3. Run on your preferred platform:
    - iOS: Press `i` in the terminal or run `npx expo run:ios`
    - Android: Press `a` in the terminal or run `npx expo run:android`
+
+### Builds
+
+The `Mobile Build` Gitea action builds the app with EAS on our own runners. Run it from the Actions tab, or from a branch:
+
+```bash
+gt workflow run mobile-build.yml --ref <branch> -f profile=preview -f platforms=android
+```
+
+- `preview` is a standalone release build, `development` needs a running Metro server, and `preview-simulator` runs on the iOS Simulator.
+- Builds are attached to the run as artifacts. Pushing a `v*` tag builds `preview` for both platforms and attaches them to the release.
+- It needs an `EXPO_TOKEN` Actions secret.
 
 ## Usage
 
@@ -61,6 +75,17 @@ npx expo run
 - **Sleep Device**: Tap the orange "Sleep" button
 - **Reboot Device**: Tap the blue "Reboot" button
 - **Shutdown Device**: Tap the red "Shutdown" button
+- **Delete Device**: Long press a device card
+
+#### Outside the App
+
+| | iOS | Android |
+| --- | --- | --- |
+| Home screen widget | One device, chosen by long pressing the widget | Every device, in a scrolling list |
+| Quick wake | Control Center control | Quick Settings tile |
+| Shortcuts | Siri and Shortcuts, for every action | Long press the app icon to wake a device |
+
+These open the app to run the action. The device list and statuses are as recent as the last time the app was open.
 
 ### Status Indicators
 
