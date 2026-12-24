@@ -158,11 +158,11 @@ jobs:
       - name: Build
         id: build
         env:
-          # /tmp is a symlink on macOS, and Metro can't resolve the widget layout through it.
-          EAS_LOCAL_BUILD_WORKINGDIR: /private/tmp/jumpstart-eas-ios
           # Use the pinned plugin from node_modules instead of `npx`-installing it every run.
           EAS_LOCAL_BUILD_PLUGIN_PATH: ${{ github.workspace }}/node_modules/.bin/eas-cli-local-build-plugin
         run: |
+          # Not /tmp: it is a symlink on macOS, and Metro can't resolve the widget layout through it.
+          export EAS_LOCAL_BUILD_WORKINGDIR="$HOME/Library/Caches/jumpstart-eas-ios"
           rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"
           version=$([[ "$GITHUB_REF" == refs/tags/* ]] && echo "$GITHUB_REF_NAME" || echo "${GITHUB_SHA::7}")
           # Simulator builds are an .app in a tarball rather than an .ipa.
