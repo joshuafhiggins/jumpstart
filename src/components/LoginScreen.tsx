@@ -153,8 +153,11 @@ const styles = StyleSheet.create({
 		fontSize: 16,
 		color: "#666",
 	},
+	// Full width on phones, capped and centered on tablets.
 	form: {
 		width: "100%",
+		maxWidth: 400,
+		alignSelf: "center",
 	},
 	input: {
 		backgroundColor: "#fff",
