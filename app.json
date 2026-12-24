@@ -22,7 +22,7 @@
       }
     },
     "android": {
-      "package": "com.abunchofknowitalls.remotewol_upsnap",
+      "package": "com.abunchofknowitalls.jumpstart",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
