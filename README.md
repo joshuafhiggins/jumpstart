@@ -48,6 +48,7 @@ gt workflow run mobile-build.yml --ref <branch> -f profile=preview -f platforms=
 - `preview` is a standalone release build, `development` needs a running Metro server, and `preview-simulator` runs on the iOS Simulator.
 - Builds are attached to the run as artifacts. Pushing a `v*` tag builds `preview` for both platforms and attaches them to the release.
 - It needs an `EXPO_TOKEN` Actions secret.
+- iOS `preview` and `development` builds run on real devices, so they fail until ad hoc signing is set up once with `npx eas credentials -p ios`. `preview-simulator` needs no signing.
 
 ## Usage
 
