@@ -1,58 +1,65 @@
-import { Stack, useRouter, useSegments } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  SplashScreen,
+  Stack,
+  ThemeProvider,
+} from 'expo-router';
 import React, { useEffect } from 'react';
 import { useColorScheme } from '../hooks/use-color-scheme';
+import { LoginScreen } from '../src/components/LoginScreen';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 
-function AuthRedirect() {
-  const router = useRouter();
-  const segments = useSegments();
+// Stay on the splash screen until the stored session is restored.
+SplashScreen.preventAutoHideAsync();
+
+/**
+ * Renders the login screen in place of the navigator while signed out, so the
+ * first screen after the splash is always the right one, with no redirect.
+ */
+function RootNavigator() {
+  const isDark = useColorScheme() === 'dark';
+  const bgColor = isDark ? '#0b0b0d' : '#fff';
+  const titleColor = isDark ? '#fff' : '#000';
   const { isAuthenticated, isLoading } = useAuth();
-  const firstSegment = segments[0];
 
   useEffect(() => {
-    if (isLoading) {
-      return;
-    }
+    if (!isLoading) SplashScreen.hide();
+  }, [isLoading]);
 
-    const isLoginRoute = firstSegment === 'login';
+  if (isLoading) return null;
+  if (!isAuthenticated) return <LoginScreen />;
 
-    if (!isAuthenticated && !isLoginRoute) {
-      router.replace('/login');
-    } else if (isAuthenticated && isLoginRoute) {
-      router.replace('/devices');
-    }
-  }, [firstSegment, isAuthenticated, isLoading, router]);
-
-  return null;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen
+        name="scan-devices"
+        options={{
+          headerShown: true,
+          title: 'Scan for Devices',
+          headerStyle: { backgroundColor: bgColor },
+          headerTintColor: titleColor,
+          headerBackButtonDisplayMode: 'minimal',
+        }}
+      />
+      <Stack.Screen
+        name="action/[action]/[deviceId]"
+        options={{ animation: 'none' }}
+      />
+    </Stack>
+  );
 }
 
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
-  const bgColor = isDark ? '#0b0b0d' : '#fff';
-  const titleColor = isDark ? '#fff' : '#000';
 
   return (
-    <AuthProvider>
-      <AuthRedirect />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="scan-devices"
-          options={{
-            headerShown: true,
-            title: 'Scan for Devices',
-            headerStyle: { backgroundColor: bgColor },
-            headerTintColor: titleColor,
-            headerBackButtonDisplayMode: 'minimal',
-          }}
-        />
-        <Stack.Screen
-          name="action/[action]/[deviceId]"
-          options={{ animation: 'none' }}
-        />
-      </Stack>
-    </AuthProvider>
+    // Native headers take their light or dark appearance from this theme.
+    <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
