@@ -21,7 +21,8 @@ export default function ScanDevicesScreen() {
 	const colorScheme = useColorScheme() ?? "light";
 	const isDark = colorScheme === "dark";
 	const bgColor = isDark ? "#0b0b0d" : "#f5f5f5";
-	const cardBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(255, 255, 255, 0.8)";
+	// Opaque, because Android's elevation shadow shows through a translucent card.
+	const cardBg = isDark ? "#151517" : "#fdfdfd";
 	const primary = isDark ? "#0A84FF" : "#007AFF";
 	const primaryPressed = isDark ? "#004BB5" : "#0051CC";
 	const textColor = isDark ? "#fff" : "#333";
@@ -58,7 +59,7 @@ export default function ScanDevicesScreen() {
 				netmask: "255.255.255.0",
 				broadcast: "",
 				password: "",
-				ports: [9],
+				ports: [],
 				groups: [],
 				status: "offline",
 			});
@@ -112,7 +113,10 @@ export default function ScanDevicesScreen() {
 						</Text>
 					)}
 				</View>
-				<TouchableOpacity onPress={() => handleAddFromScan(item)}>
+				<TouchableOpacity
+					onPress={() => handleAddFromScan(item)}
+					accessibilityLabel={`Add ${displayName}`}
+				>
 					<SymbolView
 						name={{ ios: "plus.circle.fill", android: "add_circle" }}
 						size={20}
@@ -238,7 +242,6 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	deviceCard: {
-		backgroundColor: "rgba(255, 255, 255, 0.8)",
 		borderRadius: 16,
 		padding: 15,
 		flexDirection: "row",

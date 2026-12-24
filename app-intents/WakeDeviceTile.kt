@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.service.quicksettings.Tile
@@ -33,7 +34,14 @@ class WakeDeviceTile : TileService() {
       return
     }
 
-    val dialog = AlertDialog.Builder(this)
+    // Services get a light dialog by default, whatever the system theme is.
+    val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+    val theme = if (nightMode == Configuration.UI_MODE_NIGHT_YES) {
+      android.R.style.Theme_DeviceDefault_Dialog_Alert
+    } else {
+      android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+    }
+    val dialog = AlertDialog.Builder(this, theme)
       .setTitle("Wake Device")
       .setItems(shortcuts.map { it.shortLabel }.toTypedArray()) { _, index ->
         open(shortcuts[index].intent)

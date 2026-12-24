@@ -33,21 +33,19 @@ const DeviceControlWidgetView = (props: DeviceControlProps, environment: WidgetE
 
   if (devices.length === 0) {
     return (
-      <Button
-        {...openApp}
-        colors={transparent}
-        modifiers={[fillMaxSize(), background(backgroundColor)]}
-      >
-        <Column horizontalAlignment="center">
-          <Image source={{ uri: 'ic_device' }} tint="#8E8E93" modifiers={[size(32, 32)]} />
-          <Text color={textColor} style={{ fontSize: 14 }}>
-            No Devices
-          </Text>
-          <Text color={subTextColor} style={{ fontSize: 11 }}>
-            Tap to open Jumpstart
-          </Text>
-        </Column>
-      </Button>
+      <Box modifiers={[fillMaxSize(), background(backgroundColor)]}>
+        <Button {...openApp} colors={transparent} modifiers={[fillMaxSize()]}>
+          <Column horizontalAlignment="center">
+            <Image source={{ uri: 'ic_device' }} tint="#8E8E93" modifiers={[size(32, 32)]} />
+            <Text color={textColor} style={{ fontSize: 14 }}>
+              No Devices
+            </Text>
+            <Text color={subTextColor} style={{ fontSize: 11 }}>
+              Tap to open Jumpstart
+            </Text>
+          </Column>
+        </Button>
+      </Box>
     );
   }
 
