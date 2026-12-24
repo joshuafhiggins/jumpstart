@@ -3,7 +3,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 export default function TabLayout() {
   return (
     <NativeTabs>
-      <NativeTabs.Trigger name="devices">
+      <NativeTabs.Trigger name="(devices)">
         <NativeTabs.Trigger.Icon sf="desktopcomputer" md="home" />
         <NativeTabs.Trigger.Label>Devices</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>

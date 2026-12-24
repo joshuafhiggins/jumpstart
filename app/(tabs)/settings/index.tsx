@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { useColorScheme } from '../../../hooks/use-color-scheme';
 import { useAuth } from '../../../src/context/AuthContext';
-import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 
 function SettingItem({
@@ -68,7 +67,6 @@ function ActionButton({
 
 export default function SettingsScreen() {
   const { user, serverAddress, logout } = useAuth();
-  const router = useRouter();
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const bgColor = isDark ? '#0b0b0d' : '#f5f5f5';
@@ -84,10 +82,7 @@ export default function SettingsScreen() {
       {
         text: 'Logout',
         style: 'destructive',
-        onPress: async () => {
-          await logout();
-          router.replace('/login');
-        },
+        onPress: logout,
       },
     ]);
   };
