@@ -50,8 +50,10 @@ jobs:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
 
-      # Also installs the pinned eas-cli, which resolves the app config plugins from node_modules.
-      - run: npm ci
+      # pnpm switches itself to the version pinned by packageManager in package.json.
+      - run: npm install -g pnpm@12
+      # eas-cli resolves the app config plugins from node_modules.
+      - run: pnpm install --frozen-lockfile
 
       # The runner image may run as root without sudo.
       - name: Install ccache
@@ -68,7 +70,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('package-lock.json') }}
+          key: gradle-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: gradle-
 
       # Gradle otherwise downloads the NDK on every run. Caching it also keeps
@@ -120,14 +122,14 @@ jobs:
           CCACHE_COMPILERCHECK: content
           # A fixed build path keeps compiler arguments identical between runs so ccache hits.
           EAS_LOCAL_BUILD_WORKINGDIR: /tmp/jumpstart-eas-android
-          # Use the pinned plugin from node_modules instead of `npx`-installing it every run.
+          # Use the pinned plugin from node_modules instead of downloading it every run.
           EAS_LOCAL_BUILD_PLUGIN_PATH: ${{ github.workspace }}/node_modules/.bin/eas-cli-local-build-plugin
         run: |
           rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"
           ccache -z
           version=$([[ "$GITHUB_REF" == refs/tags/* ]] && echo "$GITHUB_REF_NAME" || echo "${GITHUB_SHA::7}")
           out="$PWD/jumpstart-$PROFILE-$version.apk"
-          npx eas build --local --non-interactive --platform android --profile "$PROFILE" --output "$out"
+          pnpm dlx eas-cli@27.11.0 build --local --non-interactive --platform android --profile "$PROFILE" --output "$out"
           ccache -s
           echo "file=$out" >> "$GITHUB_OUTPUT"
 
@@ -152,13 +154,15 @@ jobs:
         with:
           node-version: 24
 
-      # Also installs the pinned eas-cli, which resolves the app config plugins from node_modules.
-      - run: npm ci
+      # pnpm switches itself to the version pinned by packageManager in package.json.
+      - run: npm install -g pnpm@12
+      # eas-cli resolves the app config plugins from node_modules.
+      - run: pnpm install --frozen-lockfile
 
       - name: Build
         id: build
         env:
-          # Use the pinned plugin from node_modules instead of `npx`-installing it every run.
+          # Use the pinned plugin from node_modules instead of downloading it every run.
           EAS_LOCAL_BUILD_PLUGIN_PATH: ${{ github.workspace }}/node_modules/.bin/eas-cli-local-build-plugin
         run: |
           # Not /tmp: it is a symlink on macOS, and Metro can't resolve the widget layout through it.
@@ -168,7 +172,7 @@ jobs:
           # Simulator builds are an .app in a tarball rather than an .ipa.
           ext=$([[ "$PROFILE" == *-simulator ]] && echo tar.gz || echo ipa)
           out="$PWD/jumpstart-$PROFILE-$version.$ext"
-          npx eas build --local --non-interactive --platform ios --profile "$PROFILE" --output "$out"
+          pnpm dlx eas-cli@27.11.0 build --local --non-interactive --platform ios --profile "$PROFILE" --output "$out"
           echo "file=$out" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v3

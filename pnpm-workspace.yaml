@@ -1,0 +1,4 @@
+# Both have prebuilt or JS fallbacks, so their install scripts aren't needed.
+allowBuilds:
+  dtrace-provider: false
+  node-pty: false
