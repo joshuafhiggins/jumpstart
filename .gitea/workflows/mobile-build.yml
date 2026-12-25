@@ -1,0 +1,183 @@
+name: Mobile Build
+
+# Tags build preview Android and iOS and attach them to the tag's release.
+# Manual runs pick the profile and platforms and keep the builds as run artifacts.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile
+        type: choice
+        options:
+          - preview
+          - preview-simulator
+          - development
+        default: preview
+      platforms:
+        description: Platforms to build
+        type: choice
+        options:
+          - all
+          - android
+          - ios
+        default: all
+
+env:
+  # Tag pushes have no inputs, so they fall back to preview on all platforms.
+  PROFILE: ${{ inputs.profile || 'preview' }}
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+jobs:
+  android:
+    if: inputs.platforms != 'ios'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+      # The default package list includes `tools`, which the SDK repo no longer has.
+      # Gradle installs the platforms it needs itself; the NDK is installed below.
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      # Also installs the pinned eas-cli, which resolves the app config plugins from node_modules.
+      - run: npm ci
+
+      # The runner image may run as root without sudo.
+      - name: Install ccache
+        run: |
+          $(command -v sudo) apt-get update -qq
+          $(command -v sudo) apt-get install -y -qq ccache
+          echo "CCACHE_DIR=$HOME/.ccache" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.caching=true" >> "$HOME/.gradle/gradle.properties"
+
+      # Native module versions come from the lockfile, so it keys the Gradle cache.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json') }}
+          restore-keys: gradle-
+
+      # Gradle otherwise downloads the NDK on every run. Caching it also keeps
+      # the compiler's mtime stable, which ccache would otherwise see as a new compiler.
+      - name: Read NDK version
+        id: ndk
+        run: |
+          version=$(sed -n 's/^ndkVersion = "\(.*\)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)
+          : "${version:?ndkVersion not found}" "${ANDROID_HOME:?}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "path=$ANDROID_HOME/ndk/$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: ndk-cache
+        with:
+          path: ${{ steps.ndk.outputs.path }}
+          key: ndk-${{ steps.ndk.outputs.version }}
+
+      # On a cache miss, install the NDK here rather than letting Gradle fetch it
+      # mid-build. The ~700MB download sometimes arrives corrupt, so retry it.
+      - name: Install NDK
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
+        run: |
+          for attempt in 1 2 3; do
+            # sdkmanager can exit 0 on a failed install, so check the files landed.
+            sdkmanager --install "ndk;${{ steps.ndk.outputs.version }}" || true
+            [ -f "${{ steps.ndk.outputs.path }}/source.properties" ] && exit 0
+            echo "NDK install attempt $attempt failed"
+            rm -rf "${{ steps.ndk.outputs.path }}"
+            sleep 10
+          done
+          exit 1
+
+      # ccache contents change every build, so save a new entry per run and restore the latest.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-android-${{ github.run_id }}
+          restore-keys: ccache-android-
+
+      - name: Build
+        id: build
+        env:
+          # Every library's CMake build picks these up, not just React Native's.
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          CCACHE_MAXSIZE: 2G
+          # Identify the compiler by its contents, not its mtime, so a reinstalled NDK still hits.
+          CCACHE_COMPILERCHECK: content
+          # A fixed build path keeps compiler arguments identical between runs so ccache hits.
+          EAS_LOCAL_BUILD_WORKINGDIR: /tmp/jumpstart-eas-android
+          # Use the pinned plugin from node_modules instead of `npx`-installing it every run.
+          EAS_LOCAL_BUILD_PLUGIN_PATH: ${{ github.workspace }}/node_modules/.bin/eas-cli-local-build-plugin
+        run: |
+          rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"
+          ccache -z
+          version=$([[ "$GITHUB_REF" == refs/tags/* ]] && echo "$GITHUB_REF_NAME" || echo "${GITHUB_SHA::7}")
+          out="$PWD/jumpstart-$PROFILE-$version.apk"
+          npx eas build --local --non-interactive --platform android --profile "$PROFILE" --output "$out"
+          ccache -s
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: android-${{ env.PROFILE }}
+          path: ${{ steps.build.outputs.file }}
+
+      - name: Attach to release
+        if: startsWith(gitea.ref, 'refs/tags/')
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: scripts/upload-release-asset.sh "${{ steps.build.outputs.file }}"
+
+  ios:
+    if: inputs.platforms != 'android'
+    # Queues until a self-hosted macOS runner (Xcode, CocoaPods, fastlane) picks it up.
+    runs-on: macos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Also installs the pinned eas-cli, which resolves the app config plugins from node_modules.
+      - run: npm ci
+
+      - name: Build
+        id: build
+        env:
+          # Use the pinned plugin from node_modules instead of `npx`-installing it every run.
+          EAS_LOCAL_BUILD_PLUGIN_PATH: ${{ github.workspace }}/node_modules/.bin/eas-cli-local-build-plugin
+        run: |
+          # Not /tmp: it is a symlink on macOS, and Metro can't resolve the widget layout through it.
+          export EAS_LOCAL_BUILD_WORKINGDIR="$HOME/Library/Caches/jumpstart-eas-ios"
+          rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"
+          version=$([[ "$GITHUB_REF" == refs/tags/* ]] && echo "$GITHUB_REF_NAME" || echo "${GITHUB_SHA::7}")
+          # Simulator builds are an .app in a tarball rather than an .ipa.
+          ext=$([[ "$PROFILE" == *-simulator ]] && echo tar.gz || echo ipa)
+          out="$PWD/jumpstart-$PROFILE-$version.$ext"
+          npx eas build --local --non-interactive --platform ios --profile "$PROFILE" --output "$out"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: ios-${{ env.PROFILE }}
+          path: ${{ steps.build.outputs.file }}
+
+      - name: Attach to release
+        if: startsWith(gitea.ref, 'refs/tags/')
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: scripts/upload-release-asset.sh "${{ steps.build.outputs.file }}"

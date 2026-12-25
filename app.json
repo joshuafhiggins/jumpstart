@@ -22,10 +22,10 @@
       }
     },
     "android": {
+      "package": "com.abunchofknowitalls.jumpstart",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -50,11 +50,13 @@
         }
       ],
       "./plugins/withWakeControl.js",
+      "./plugins/withAndroidActions.js",
       [
         "expo-widgets",
         {
           "bundleIdentifier": "com.abunchofknowitalls.remotewol-upsnap.widget",
           "groupIdentifier": "group.abunchofknowitalls.remotewol-upsnap",
+          "enableAndroid": true,
           "widgets": [
             {
               "name": "DeviceControl",
@@ -84,6 +86,13 @@
                     }
                   }
                 }
+              },
+              "android": {
+                "minWidth": 270,
+                "minHeight": 60,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/DeviceControl.android.tsx"
               }
             }
           ]

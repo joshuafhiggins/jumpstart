@@ -1,10 +1,16 @@
 import { setEntityCatalogAsync, isAvailable as appIntentsAvailable } from 'expo-app-intents';
 import type { AppIntentEntity } from 'expo-app-intents';
+import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 import { Device } from '../types';
 import DeviceControlWidget, { type WidgetDevice } from '../widgets/DeviceControl';
 
 const DEVICE_KIND = 'device';
+
+/** Android launcher shortcuts and Quick Settings tile. See app-intents/DeviceShortcuts.kt. */
+const DeviceShortcuts = requireOptionalNativeModule<{
+  setDevices(devices: { id: string; name: string }[]): void;
+}>('DeviceShortcuts');
 
 let pendingCatalog: AppIntentEntity[] | null = null;
 let catalogWrite: Promise<void> | null = null;
@@ -72,11 +78,12 @@ async function drainDeviceCatalog(): Promise<void> {
 }
 
 /**
- * Syncs device data to the iOS widget and Siri device catalog.
+ * Syncs device data to the home screen widget, plus the Siri device catalog on iOS and the
+ * launcher shortcuts and Quick Settings tile on Android.
  * Called after the device list loads.
  */
 export function syncDevicesToWidget(devices: Device[]): void {
-  if (Platform.OS !== 'ios') {
+  if (Platform.OS === 'web') {
     return;
   }
 
@@ -84,6 +91,12 @@ export function syncDevicesToWidget(devices: Device[]): void {
     const widgetDevices = devices
       .map(toWidgetDevice)
       .filter((device): device is WidgetDevice => device !== null);
+
+    if (Platform.OS === 'android') {
+      DeviceControlWidget.updateSnapshot({ devices: widgetDevices });
+      DeviceShortcuts?.setDevices(widgetDevices.map(({ id, name }) => ({ id, name })));
+      return;
+    }
 
     DeviceControlWidget.setConfigurationParameterEnum(
       'device',
@@ -101,10 +114,10 @@ export function syncDevicesToWidget(devices: Device[]): void {
 }
 
 /**
- * Refreshes widget timelines so they pick up the latest snapshot.
+ * Refreshes widgets so they pick up the latest snapshot.
  */
 export function refreshWidgets(): void {
-  if (Platform.OS !== 'ios') {
+  if (Platform.OS === 'web') {
     return;
   }
 

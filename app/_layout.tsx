@@ -5,6 +5,7 @@ import {
   Stack,
   ThemeProvider,
 } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { useColorScheme } from '../hooks/use-color-scheme';
 import { LoginScreen } from '../src/components/LoginScreen';
@@ -57,6 +58,7 @@ export default function RootLayout() {
   return (
     // Native headers take their light or dark appearance from this theme.
     <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+      <StatusBar style="auto" />
       <AuthProvider>
         <RootNavigator />
       </AuthProvider>

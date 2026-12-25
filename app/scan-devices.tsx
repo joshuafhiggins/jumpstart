@@ -4,6 +4,7 @@ import {
 	ActivityIndicator,
 	Alert,
 	FlatList,
+	Platform,
 	StyleSheet,
 	Text,
 	TouchableOpacity,
@@ -13,14 +14,15 @@ import { useColorScheme } from "../hooks/use-color-scheme";
 import api from "../src/services/api";
 import { NetworkScanResult } from "../src/types";
 import { SymbolView } from "expo-symbols";
-import * as Burnt from "burnt";
+import { showToast } from "../src/services/toast";
 
 export default function ScanDevicesScreen() {
 	const router = useRouter();
 	const colorScheme = useColorScheme() ?? "light";
 	const isDark = colorScheme === "dark";
 	const bgColor = isDark ? "#0b0b0d" : "#f5f5f5";
-	const cardBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(255, 255, 255, 0.8)";
+	// Opaque, because Android's elevation shadow shows through a translucent card.
+	const cardBg = isDark ? "#151517" : "#fdfdfd";
 	const primary = isDark ? "#0A84FF" : "#007AFF";
 	const primaryPressed = isDark ? "#004BB5" : "#0051CC";
 	const textColor = isDark ? "#fff" : "#333";
@@ -57,18 +59,18 @@ export default function ScanDevicesScreen() {
 				netmask: "255.255.255.0",
 				broadcast: "",
 				password: "",
-				ports: [9],
+				ports: [],
 				groups: [],
 				status: "offline",
 			});
-			Burnt.toast({
+			showToast({
 				title: "Success",
 				preset: "done",
 				message: `Added ${deviceName} successfully`,
 			});
 			router.back();
 		} catch (error: any) {
-			Burnt.toast({
+			showToast({
 				title: "Error",
 				preset: "error",
 				message: error.message || "Failed to add device",
@@ -111,10 +113,14 @@ export default function ScanDevicesScreen() {
 						</Text>
 					)}
 				</View>
-				<TouchableOpacity onPress={() => handleAddFromScan(item)}>
+				<TouchableOpacity
+					onPress={() => handleAddFromScan(item)}
+					accessibilityLabel={`Add ${displayName}`}
+				>
 					<SymbolView
-						name="plus.circle.fill"
+						name={{ ios: "plus.circle.fill", android: "add_circle" }}
 						size={20}
+						tintColor={Platform.OS === "android" ? primary : undefined}
 						type="hierarchical"
 						style={styles.addButton}
 					/>
@@ -236,7 +242,6 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	deviceCard: {
-		backgroundColor: "rgba(255, 255, 255, 0.8)",
 		borderRadius: 16,
 		padding: 15,
 		flexDirection: "row",

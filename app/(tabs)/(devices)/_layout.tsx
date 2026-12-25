@@ -14,6 +14,7 @@ function Header() {
     <TouchableOpacity
       onPress={() => router.push('/scan-devices')}
       disabled={!canCreate}
+      accessibilityLabel="Add device"
       style={{ paddingHorizontal: 8 }}
     >
       <Ionicons

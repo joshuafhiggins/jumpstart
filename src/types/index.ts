@@ -10,7 +10,7 @@ export interface Device {
   password: string;
   shutdown_cmd: string;
   sol_enabled: boolean;
-	ports: number[];
+	ports: string[];
 	groups: string[];
 	status: string;
 	created: string;

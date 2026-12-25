@@ -1,8 +1,8 @@
-import * as Burnt from 'burnt';
 import { Redirect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { CommonActions } from 'expo-router/react-navigation';
 import { useEffect, useRef } from 'react';
 import api from '../../../src/services/api';
+import { showToast } from '../../../src/services/toast';
 
 type DeviceAction = 'wake' | 'sleep' | 'restart' | 'shutdown';
 
@@ -54,7 +54,7 @@ async function executeAction(
     shutdown: `Sending shutdown command to ${deviceName}...`,
   };
 
-  Burnt.toast({
+  showToast({
     title: sendingMessages[action],
     preset: 'none',
   });
@@ -64,7 +64,7 @@ async function executeAction(
     switch (action) {
       case 'wake':
         await api.wakeDevice(deviceId);
-        Burnt.toast({
+        showToast({
           title: 'Success',
           preset: 'done',
           message: `Waking ${deviceName} up.`,
@@ -73,7 +73,7 @@ async function executeAction(
 
       case 'sleep':
         await api.sleepDevice(deviceId);
-        Burnt.toast({
+        showToast({
           title: 'Success',
           preset: 'done',
           message: `Sending ${deviceName} to sleep.`,
@@ -82,7 +82,7 @@ async function executeAction(
 
       case 'restart':
         await api.rebootDevice(deviceId);
-        Burnt.toast({
+        showToast({
           title: 'Success',
           preset: 'done',
           message: `Rebooting ${deviceName}.`,
@@ -91,7 +91,7 @@ async function executeAction(
 
       case 'shutdown':
         await api.shutdownDevice(deviceId);
-        Burnt.toast({
+        showToast({
           title: 'Success',
           preset: 'done',
           message: `Shutting down ${deviceName}.`,
@@ -99,7 +99,7 @@ async function executeAction(
         break;
     }
   } catch (error: any) {
-    Burnt.toast({
+    showToast({
       title: 'Error',
       preset: 'error',
       message: error.message || `Failed to ${action} ${deviceName}.`,
