@@ -18,24 +18,24 @@ A React Native Expo app that connects to an UpSnap server and provides mobile ac
 ### Prerequisites
 
 - Node.js installed
-- Expo CLI installed (`npm install -g expo-cli`)
+- pnpm installed (`npm install -g pnpm`)
 - An UpSnap server instance running
 
 ### Installation
 
 1. Install dependencies:
 ```bash
-npm i
+pnpm install
 ```
 
 2. Start the development server:
 ```bash
-npx expo run
+pnpm start
 ```
 
 3. Run on your preferred platform:
-   - iOS: Press `i` in the terminal or run `npx expo run:ios`
-   - Android: Press `a` in the terminal or run `npx expo run:android`
+   - iOS: Press `i` in the terminal or run `pnpm ios`
+   - Android: Press `a` in the terminal or run `pnpm android`
 
 ### Builds
 
@@ -48,7 +48,7 @@ gt workflow run mobile-build.yml --ref <branch> -f profile=preview -f platforms=
 - `preview` is a standalone release build, `development` needs a running Metro server, and `preview-simulator` runs on the iOS Simulator.
 - Builds are attached to the run as artifacts. Pushing a `v*` tag builds `preview` for both platforms and attaches them to the release.
 - It needs an `EXPO_TOKEN` Actions secret.
-- iOS `preview` and `development` builds run on real devices, so they fail until ad hoc signing is set up once with `npx eas credentials -p ios`. `preview-simulator` needs no signing.
+- iOS `preview` and `development` builds run on real devices, so they fail until ad hoc signing is set up once with `pnpm dlx eas-cli credentials -p ios`. `preview-simulator` needs no signing.
 
 ## Usage
 
