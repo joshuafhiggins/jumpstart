@@ -46,6 +46,12 @@
           "dark": {
             "image": "./assets/images/splash-icon-dark.png",
             "backgroundColor": "#000000"
+          },
+          "android": {
+            "image": "./assets/images/android-splash-icon.png",
+            "dark": {
+              "image": "./assets/images/android-splash-icon-dark.png"
+            }
           }
         }
       ],
